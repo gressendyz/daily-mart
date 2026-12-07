@@ -3,32 +3,16 @@
 @section('title', 'Daftar Penerimaan')
 
 @section('content')
-    <style>
-        .penerimaan-heading p { margin: 4px 0 0; color: #475569; }
-        .penerimaan-table {
-            background: #fff;
-            box-shadow: 0 1px 2px rgb(20 43 85 / 8%);
-        }
-        .penerimaan-table th, .penerimaan-table td { padding: 14px 20px; }
-        .penerimaan-table thead th { background: #f5f7fc; color: #334155; }
-        .penerimaan-table .penerimaan-aksi { text-align: right; white-space: nowrap; }
-        .penerimaan-table .penerimaan-detail {
-            display: inline-block;
-            padding: 6px 10px;
-            border: 1px solid #cfd8eb;
-            border-radius: 8px;
-            color: #142b55;
-            text-decoration: none;
-        }
-        .penerimaan-table .penerimaan-detail:hover { background: #eff3ff; }
-    </style>
 
     <div class="page-heading penerimaan-heading">
         <div>
             <h1>Daftar Penerimaan</h1>
-            <p>Riwayat barang yang diterima dari vendor.</p>
+            <p>Daftar transaksi penerimaan yang telah dilakukan.</p>
         </div>
-        <a class="button button-primary" href="{{ route('penerimaan.create') }}">Buat Penerimaan</a>
+
+        <a class="button button-primary" href="{{ route('penerimaan.create') }}">
+            <span aria-hidden="true">＋</span>&nbsp; Buat Penerimaan
+        </a>
     </div>
 
     @if (session('berhasil'))
@@ -53,7 +37,7 @@
                         <td><x-nomor-transaksi prefix="PGD" :nomor="$penerimaan->idpengadaan" /></td>
                         <td>{{ $penerimaan->nama_vendor ?? '—' }}</td>
                         <td>{{ $penerimaan->created_at ?? '—' }}</td>
-                        <td class="actions">
+                         <td class="actions">
                             <a class="detail-button"
                                href="{{ route('penerimaan.show', $penerimaan->idpenerimaan) }}"
                                aria-label="Lihat detail penerimaan nomor {{ $penerimaan->idpenerimaan }}"

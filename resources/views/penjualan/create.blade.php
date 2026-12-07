@@ -4,8 +4,23 @@
 
 @section('content')
     <style>
-        .pos-heading { margin-bottom: 24px; }
-        .pos-heading p { margin: 4px 0 0; color: #475569; }
+        .pos-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .pos-heading h1 {
+        margin: 0;
+    }
+
+    .pos-history {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
         .pos-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: start; }
         .pos-panel { min-width: 0; overflow: hidden; margin: 0; background: #fff; border: 1px solid #cfd8eb; border-radius: 12px; box-shadow: 0 1px 2px #142b5514; }
         .pos-filter, .pos-cart-header, .pos-summary { padding: 16px; }

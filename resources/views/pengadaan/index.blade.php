@@ -3,11 +3,15 @@
 @section('title', 'Daftar Pengadaan')
 
 @section('content')
-    <div class="page-heading">
-        <h1>Daftar Pengadaan</h1>
+
+    <div class="page-heading pengadaan-heading">
+        <div>
+            <h1>Daftar Pengadaan</h1>
+            <p>Daftar transaksi pengadaan yang telah dilakukan.</p>
+        </div>
 
         <a class="button button-primary" href="{{ route('pengadaan.create') }}">
-            Buat Pengadaan
+            <span aria-hidden="true">＋</span>&nbsp; Buat Pengadaan
         </a>
     </div>
 
