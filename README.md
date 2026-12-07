@@ -1,58 +1,64 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Daily Mart
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Daily Mart adalah aplikasi pengelolaan minimarket untuk mencatat pengadaan, penerimaan barang, penjualan, dan retur ke vendor. Kartu Stok menampilkan riwayat mutasi dari transaksi tersebut. Setiap akun mendapat dashboard dan menu sesuai perannya.
 
-## About Laravel
+Proyek ini dibuat untuk mata kuliah Praktikum Basis Data. Aplikasi menggunakan Laravel, Blade, dan MySQL. Controller mengakses database dengan SQL langsung melalui facade `DB`. Proses transaksi menggunakan objek database seperti stored procedure dan trigger.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur dan hak akses
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Peran | Akses |
+| --- | --- |
+| Owner | Dashboard ringkasan operasional dan seluruh modul |
+| Admin | Dashboard dan Data Master, meliputi Barang, Satuan, Vendor, User, Role, dan Margin Penjualan |
+| Petugas Pengadaan | Dashboard, Pengadaan, dan Kartu Stok |
+| Petugas Gudang | Dashboard, Penerimaan, Retur ke Vendor, dan Kartu Stok |
+| Kasir | Dashboard, Penjualan, cetak nota, dan Kartu Stok |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Nomor transaksi ditampilkan dengan awalan modul, misalnya `PGD-000007`, `PNR-000010`, `PJL-000004`, dan `RTR-000002`.
 
-## Learning Laravel
+## Menjalankan secara lokal
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Siapkan PHP yang memenuhi syarat di `composer.json`, Composer, dan MySQL. Jika menggunakan Laragon, aktifkan MySQL dan buka terminal di folder proyek hasil clone.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Pasang dependensi dan buat konfigurasi lokal. Contoh berikut menggunakan PowerShell.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+   ```powershell
+   composer install
+   Copy-Item .env.example .env
+   php artisan key:generate
+   ```
 
-## Agentic Development
+2. Buat database MySQL lokal dan impor dump SQL Daily Mart. Jika dump belum tersedia di repositori, minta salinan dari pengelola proyek. Gunakan dump yang memuat skema, view, function, stored procedure, trigger, serta data awal yang diperlukan untuk login dan demo.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+3. Sesuaikan koneksi di `.env` dengan database lokal. Nama database di bawah ini adalah contoh.
 
-```bash
-composer require laravel/boost --dev
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=daily_mart
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-php artisan boost:install
-```
+4. Jika konfigurasi proyek menggunakan Vite, pasang dan kompilasi aset frontend dengan `npm install` dan `npm run build`.
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+5. Jalankan aplikasi.
 
-## Contributing
+   ```powershell
+   php artisan serve
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   Buka [http://127.0.0.1:8000](http://127.0.0.1:8000) dan masuk dengan akun demo yang disiapkan pengelola proyek.
 
-## Code of Conduct
+## Skenario demo
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Gunakan satu barang aktif dan catat saldo awalnya. Pastikan margin penjualan aktif sudah dikonfigurasi.
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Langkah | Peran | Hasil yang diharapkan |
+| --- | --- | --- |
+| Buat pengadaan 10 unit | Petugas Pengadaan | Pengadaan muncul di dashboard Gudang. |
+| Terima 6 unit | Petugas Gudang | Stok bertambah 6 dan 4 unit masih menunggu penerimaan. |
+| Jual 2 unit dan cetak nota | Kasir | Stok berkurang 2. Tombol **Cetak Nota** membuka dialog cetak browser. |
+| Retur 1 unit dari penerimaan tadi | Petugas Gudang | Stok berkurang 1 dan mutasi tercatat sebagai **Retur ke Vendor**. |
+| Periksa Dashboard dan Kartu Stok | Owner | Penjualan baru tampil dan saldo akhir bertambah 3 unit dari saldo awal. |
