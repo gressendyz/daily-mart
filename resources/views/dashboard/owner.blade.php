@@ -1,4 +1,4 @@
-@extends('layouts.app')
+        @extends('layouts.app')
 
 @section('title', 'Dashboard Owner')
 
@@ -36,7 +36,33 @@
             background: #eff3ff;
         }
         .owner-card .table-scroll { border: 0; border-radius: 0 0 12px 12px; }
-        .owner-ref { white-space: nowrap; font: .9em ui-monospace, Consolas, monospace; }
+        .owner-sales-table :is(th, td) {
+            padding: 10px 14px;
+            vertical-align: middle;
+            text-align: left;
+        }
+
+        .owner-sales-table .money {
+            text-align: right;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .owner-sales-table .owner-action {
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .owner-sales-table .owner-ref {
+            white-space: nowrap;
+        }
+
+        .owner-sales-table .owner-button-detail {
+            min-height: 32px;
+            padding: 4px 10px;
+            font-size: .875rem;
+        }
+
         .owner-stock-row { border-top: 1px solid #cfd8eb; }
         .owner-stock { list-style: none; margin: 0; padding: 0; }
         .owner-badge { padding: 3px 10px; border-radius: 99px; color: #92400e; background: #fef3c7; }
@@ -75,14 +101,14 @@
                 <a class="button button-primary owner-button" href="{{ route('penjualan.index') }}">Daftar Penjualan →</a>
             </div>
             <div class="table-scroll">
-                <table>
+                <table class="owner-sales-table">
                     <thead>
                         <tr>
                             <th scope="col">No. Penjualan</th>
                             <th scope="col">Tanggal</th>
                             <th scope="col">Petugas</th>
                             <th scope="col" class="money">Total</th>
-                            <th scope="col">Aksi</th>
+                            <th scope="col" class="owner-action">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -92,7 +118,12 @@
                                 <td>{{ $penjualan->{'Tanggal Penjualan'} ?? '—' }}</td>
                                 <td>{{ $penjualan->{'Nama User'} ?? '—' }}</td>
                                 <td class="money">{{ $rupiah($penjualan->Total) }}</td>
-                                <td><a class="button owner-button owner-button-detail" href="{{ route('penjualan.show', $penjualan->No) }}">Lihat Detail</a></td>
+                                <td class="owner-action">
+                                    <a class="button owner-button owner-button-detail"
+                                       href="{{ route('penjualan.show', $penjualan->No) }}">
+                                        Lihat Detail
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr><td colspan="5">Belum ada penjualan.</td></tr>
