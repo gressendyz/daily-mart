@@ -481,12 +481,13 @@
                 </div>
 
                 <nav class="dm-nav" aria-label="Navigasi utama">
-                    @if ($idRole === 5)
-                        <a class="dm-link" href="{{ route('dashboard.owner') }}"
-                        @if (request()->routeIs('dashboard.owner')) aria-current="page" @endif>
-                            Dashboard
-                        </a>
-                    @endif
+                @if (in_array((int) $idRole, [1, 2, 3, 4, 5], true))
+                    <a class="dm-link"
+                    href="{{ route((int) $idRole === 5 ? 'dashboard.owner' : 'dashboard.staff') }}"
+                    @if (request()->routeIs('dashboard.owner', 'dashboard.staff')) aria-current="page" @endif>
+                        Dashboard
+                    </a>
+                @endif
                     @foreach ($grupMenu as $judul => $daftar)
                         @php
                             $menu = array_filter(

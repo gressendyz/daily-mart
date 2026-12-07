@@ -13,6 +13,7 @@ use App\Http\Controllers\KartuStokController;
 use App\Http\Controllers\ReturController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardOwnerController;
+use App\Http\Controllers\DashboardStaffController;
 use App\Http\Middleware\AksesRole;
 
 use Illuminate\Support\Facades\Route;
@@ -164,3 +165,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/dashboard', [DashboardOwnerController::class, 'index'])
     ->middleware(AksesRole::class . ':5')
     ->name('dashboard.owner');
+
+// Dashboard Staff
+Route::get('/dashboard/staff', [DashboardStaffController::class, 'index'])
+    ->middleware(AksesRole::class . ':1,2,3,4')
+    ->name('dashboard.staff');
