@@ -519,7 +519,7 @@
                         @endif
                     @endforeach
 
-                    @if (in_array($idRole, [3, 4, 5], true))
+                    @if (in_array($idRole, [2, 3, 4, 5], true))
                         <a class="dm-link" href="{{ route('kartu-stok.index') }}"
                         @if (request()->routeIs('kartu-stok.*')) aria-current="page" @endif>
                             Kartu Stok

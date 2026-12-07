@@ -151,7 +151,7 @@ Route::middleware(AksesRole::class . ':4,5')->group(function () {
 
 // Kartu Stok — akses baca untuk Kasir, Petugas Gudang, dan Owner.
 Route::get('/kartu-stok', [KartuStokController::class, 'index'])
-    ->middleware(AksesRole::class . ':3,4,5')
+    ->middleware(AksesRole::class . ':2,3,4,5')
     ->name('kartu-stok.index');
 
 // Autentikasi
