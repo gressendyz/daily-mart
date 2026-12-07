@@ -2,7 +2,7 @@
 
 Daily Mart adalah aplikasi pengelolaan minimarket untuk mencatat pengadaan, penerimaan barang, penjualan, dan retur ke vendor. Kartu Stok menampilkan riwayat mutasi dari transaksi tersebut. Setiap akun mendapat dashboard dan menu sesuai perannya.
 
-Proyek ini dibuat untuk mata kuliah Praktikum Basis Data. Aplikasi menggunakan Laravel, Blade, dan MySQL. Controller mengakses database dengan SQL langsung melalui facade `DB`. Proses transaksi menggunakan objek database seperti stored procedure dan trigger.
+Proyek ini dibuat untuk mata kuliah Pemrograman Basis Data (Praktikum). Aplikasi menggunakan Laravel, Blade, dan MySQL. Controller mengakses database dengan SQL langsung melalui facade `DB`. Proses transaksi menggunakan objek database seperti stored procedure dan trigger.
 
 ## Fitur dan hak akses
 
