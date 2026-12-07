@@ -17,7 +17,7 @@
         .retur-table :is(th, td) { padding: 15px 20px; }
         .retur-table thead th { background: #f5f7fc; color: #334155; }
         .retur-table .retur-aksi { text-align: right; white-space: nowrap; }
-        .retur-nomor { font: .9em ui-monospace, Consolas, monospace; }
+        .retur-nomor { white-space: nowrap; }
         .retur-table a { color: #174ead; }
 
         .retur-table .retur-detail {
@@ -30,7 +30,7 @@
 
         .retur-table .retur-detail:hover { background: #eff3ff; }
 
-       .retur-dialog {
+        .retur-dialog {
             width: min(560px, calc(100% - 32px));
             padding: 24px;
             border: 1px solid #cfd8eb;
@@ -92,7 +92,7 @@
                     @foreach ($daftarPenerimaan as $penerimaan)
                         <option value="{{ $penerimaan->idpenerimaan }}"
                                 @selected((string) old('idpenerimaan') === (string) $penerimaan->idpenerimaan)>
-                            {{ sprintf('PENERIMAAN-%06d', $penerimaan->idpenerimaan) }}
+                            {{ sprintf('PNR-%06d', $penerimaan->idpenerimaan) }}
                             — {{ $penerimaan->nama_vendor ?? 'Vendor tidak tercatat' }}
                             — {{ $penerimaan->created_at ?? '—' }}
                         </option>
@@ -119,17 +119,17 @@
                     <th scope="col">No. Penerimaan</th>
                     <th scope="col">Vendor</th>
                     <th scope="col">Tanggal</th>
-                    <th scope="col" class="retur-aksi">Aksi</th>
+                    <th scope="col" class="actions">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($daftarRetur as $retur)
                     <tr>
-                        <td class="retur-nomor">{{ sprintf('RETUR-%06d', $retur->idretur) }}</td>
+                        <td class="retur-nomor">{{ sprintf('RTR-%06d', $retur->idretur) }}</td>
                         <td class="retur-nomor">
                             @if ($retur->idpenerimaan !== null)
                                 <a href="{{ route('penerimaan.show', $retur->idpenerimaan) }}">
-                                    {{ sprintf('PENERIMAAN-%06d', $retur->idpenerimaan) }}
+                                    {{ sprintf('PNR-%06d', $retur->idpenerimaan) }}
                                 </a>
                             @else
                                 —
@@ -137,9 +137,18 @@
                         </td>
                         <td>{{ $retur->nama_vendor ?? '—' }}</td>
                         <td>{{ $retur->created_at ?? '—' }}</td>
-                        <td class="retur-aksi">
-                            <a class="retur-detail" href="{{ route('retur.show', $retur->idretur) }}">
-                                Lihat Detail
+                        <td class="actions">
+                            <a class="detail-button"
+                               href="{{ route('retur.show', $retur->idretur) }}"
+                               aria-label="Lihat detail retur nomor {{ $retur->idretur }}"
+                               title="Lihat Detail">
+                                <svg width="20" height="20" viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor" stroke-width="1.8"
+                                     stroke-linecap="round" stroke-linejoin="round"
+                                     aria-hidden="true">
+                                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+                                    <circle cx="12" cy="12" r="2.5"/>
+                                </svg>
                             </a>
                         </td>
                     </tr>
@@ -158,3 +167,7 @@
 
             if (dialog.querySelector('[aria-invalid="true"]')) {
                 dialog.showModal();
+            }
+        })();
+    </script>
+@endsection
