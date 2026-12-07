@@ -33,8 +33,12 @@
             <tbody>
                 @forelse ($daftarPenerimaan as $penerimaan)
                     <tr>
-                        <td><x-nomor-transaksi prefix="PNR" :nomor="$penerimaan->idpenerimaan" /></td>
-                        <td><x-nomor-transaksi prefix="PGD" :nomor="$penerimaan->idpengadaan" /></td>
+                        <td>{{ sprintf('PNR-%06d', $penerimaan->idpenerimaan) }}</td>
+                        <td>
+                            {{ $penerimaan->idpengadaan === null
+                                ? '—'
+                                : sprintf('PGD-%06d', $penerimaan->idpengadaan) }}
+                        </td>
                         <td>{{ $penerimaan->nama_vendor ?? '—' }}</td>
                         <td>{{ $penerimaan->created_at ?? '—' }}</td>
                          <td class="actions">
