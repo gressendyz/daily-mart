@@ -50,15 +50,3 @@ Siapkan PHP yang memenuhi syarat di `composer.json`, Composer, dan MySQL. Jika m
    ```
 
    Buka [http://127.0.0.1:8000](http://127.0.0.1:8000) dan masuk dengan akun demo yang disiapkan pengelola proyek.
-
-## Skenario demo
-
-Gunakan satu barang aktif dan catat saldo awalnya. Pastikan margin penjualan aktif sudah dikonfigurasi.
-
-| Langkah | Peran | Hasil yang diharapkan |
-| --- | --- | --- |
-| Buat pengadaan 10 unit | Petugas Pengadaan | Pengadaan muncul di dashboard Gudang. |
-| Terima 6 unit | Petugas Gudang | Stok bertambah 6 dan 4 unit masih menunggu penerimaan. |
-| Jual 2 unit dan cetak nota | Kasir | Stok berkurang 2. Tombol **Cetak Nota** membuka dialog cetak browser. |
-| Retur 1 unit dari penerimaan tadi | Petugas Gudang | Stok berkurang 1 dan mutasi tercatat sebagai **Retur ke Vendor**. |
-| Periksa Dashboard dan Kartu Stok | Owner | Penjualan baru tampil dan saldo akhir bertambah 3 unit dari saldo awal. |
