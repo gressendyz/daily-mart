@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="page-heading">
-        <h1>{{ sprintf('RETUR-%06d', $retur->idretur) }}</h1>
+        <h1>{{ sprintf('RTR-%06d', $retur->idretur) }}</h1>
         <a class="button" href="{{ route('retur.index') }}">Kembali ke Riwayat Retur</a>
     </div>
 
@@ -16,7 +16,7 @@
         <strong>Penerimaan Asal</strong>
         @if ($retur->idpenerimaan !== null)
             <a href="{{ route('penerimaan.show', $retur->idpenerimaan) }}">
-                {{ sprintf('PENERIMAAN-%06d', $retur->idpenerimaan) }}
+                {{ sprintf('PNR-%06d', $retur->idpenerimaan) }}
             </a>
         @else
             —

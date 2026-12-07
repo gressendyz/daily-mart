@@ -7,15 +7,15 @@
 
     <style>
         :root {
-            --page-bg: #e2f2ff;
-            --text: #1e293b;
-            --border: #bedcf5;
-            --sidebar-start: #1e3a5f;
+            --page-bg: #eff3ff;
+            --text: #101f34;
+            --border: #cfd8eb;
+            --sidebar-start: #142b55;
             --sidebar-end: #37306b;
             --menu-active: #dbeafe;
-            --table-header: #334155;
-            --navy: #253b73;
-            --navy-hover: #1b2d59;
+            --table-header: #f5f7fc;
+            --navy: #0052d6;
+            --navy-hover: #003fa8;
             --danger-bg: #fce8eb;
             --danger-hover: #f8d1d9;
             --danger-text: #8a243b;
@@ -32,65 +32,127 @@
             font: 16px/1.5 system-ui, sans-serif;
         }
 
-        .app {
-            display: grid;
-            grid-template-columns: 220px minmax(0, 1fr);
+        .dm-shell {
             min-height: 100vh;
         }
 
-        .sidebar {
-            padding: 24px 16px;
-            background: linear-gradient(
-                165deg,
-                var(--sidebar-start) 0%,
-                var(--sidebar-end) 100%
-            );
-        }
-
-        .brand {
-            display: block;
-            margin-bottom: 24px;
-            padding-inline: 12px;
+        .dm-header {
+            background: var(--sidebar-start);
             color: #fff;
-            font-size: 1.35rem;
-            font-weight: 750;
         }
 
-        .menu-link {
+        .dm-header-inner,
+        .dm-shell .dm-content {
+            width: min(calc(100% - 48px), 1280px);
+            margin-inline: auto;
+        }
+
+        .dm-header-inner {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-block: 12px;
+            min-height: 65px;
+        }
+
+        .dm-identity {
+            margin-right: auto;
+        }
+
+        .dm-identity strong,
+        .dm-identity span {
             display: block;
-            margin-bottom: 4px;
-            padding: 10px 12px;
+        }
+
+        .dm-identity strong {
+            font-size: 1.25rem;
+        }
+
+        .dm-identity span {
+            color: #dbeafe;
+            font-size: .85rem;
+            overflow-wrap: anywhere;
+        }
+
+        .dm-nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .dm-header .dm-link,
+        .dm-header summary,
+        .dm-header .dm-logout button {
+            padding: 8px 12px;
             border-radius: 8px;
-            color: #f1f5f9;
+            color: inherit;
+            font: inherit;
             text-decoration: none;
         }
 
-        .menu-link:hover {
+        .dm-link {
+            display: block;
+        }
+
+        .dm-header :is(.dm-link, summary, button):hover,
+        .dm-link[aria-current="page"],
+        .dm-dropdown[open] summary {
             background: #ffffff20;
-            color: #fff;
         }
 
-        .menu-link[aria-current="page"] {
-            background: var(--menu-active);
-            color: var(--sidebar-start);
-            font-weight: 700;
-        }
-
-        .menu-link:focus-visible {
-            outline: 2px solid #fff;
+        .dm-header :is(a, summary, button):focus-visible {
+            outline: 2px solid white;
             outline-offset: 2px;
         }
 
-        main {
+        .dm-dropdown {
+            position: relative;
+        }
+
+        .dm-dropdown summary {
+            cursor: pointer;
+        }
+
+        .dm-dropdown-panel {
+            position: absolute;
+            z-index: 20;
+            top: calc(100% + 4px);
+            right: 0;
+            min-width: max-content;
+            padding: 6px;
+            border-radius: 8px;
+            background: var(--sidebar-start);
+            box-shadow: 0 8px 24px #0f172a40;
+        }
+
+        .dm-header .dm-logout {
+            margin: 0;
+        }
+
+        .dm-header .dm-logout button {
+            flex-shrink: 0;
+            background: transparent;
+            border: 1px solid #9cb2d1;
+            cursor: pointer;
+        }
+
+        .dm-shell .dm-content {
             min-width: 0;
-            padding: clamp(16px, 4vw, 40px);
+            margin-block: 32px;
         }
 
         .panel {
             overflow-x: auto;
             padding: clamp(16px, 3vw, 28px);
             border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .dm-content h1 { font-size: 1.55rem; }
+
+        .dm-content :is(.table-scroll, .purchase-table, .pos-panel) {
             background: #fff;
         }
 
@@ -132,7 +194,7 @@
 
         th {
             background: var(--table-header);
-            color: #fff;
+            color: var(--text);
         }
 
         tbody tr:last-child td {
@@ -346,33 +408,26 @@
         }
 
         @media (max-width: 640px) {
-            .app {
-                grid-template-columns: minmax(0, 1fr);
-                grid-template-rows: auto 1fr;
+            .dm-header-inner,
+            .dm-shell .dm-content {
+                width: calc(100% - 32px);
             }
 
-            .sidebar {
-                padding: 14px 16px;
-                background: linear-gradient(
-                    110deg,
-                    var(--sidebar-start) 0%,
-                    var(--sidebar-end) 100%
-                );
-            }
-
-            .brand {
-                margin-bottom: 8px;
-            }
-
-            .sidebar nav {
-                display: flex;
+            .dm-header-inner {
                 flex-wrap: wrap;
-                gap: 4px;
             }
 
-            .menu-link {
-                margin-bottom: 0;
+            .dm-nav {
+                order: 1;
+                width: 100%;
             }
+
+            .dm-dropdown-panel {
+                position: static;
+                min-width: 0;
+                margin-top: 4px;
+            }
+
             .barang-form-actions {
                 display: flex;
                 align-items: center;
@@ -381,7 +436,7 @@
             }
 
             .barang-form-actions .barang-form-cancel {
-                background: #e2f2ff;
+                background: #eff3ff;
                 color: #22376a;
             }
 
@@ -392,73 +447,96 @@
     </style>
 </head>
 <body>
-    <div class="app">
-        <aside class="sidebar">
-        @if (session()->has('daily_mart_user.iduser'))
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="button button-primary">Keluar</button>
-            </form>
-        @endif
-            <span class="brand">Daily Mart</span>
+    <div class="app dm-shell">
+        @php
+            $idRole = request()->attributes->get('daily_mart_role');
+            $username = request()->attributes->get('daily_mart_username');
+            $namaRole = request()->attributes->get('daily_mart_role_name');
 
-            <nav aria-label="Menu utama">
-                <a class="menu-link" href="{{ route('satuan.index') }}"
-                   @if (request()->routeIs('satuan.*')) aria-current="page" @endif>
-                    Satuan
-                </a>
+            $grupMenu = [
+                'Data Master' => [
+                    'barang' => ['Barang', 1],
+                    'satuan' => ['Satuan', 1],
+                    'vendor' => ['Vendor', 1],
+                    'user' => ['User', 1],
+                    'role' => ['Role', 1],
+                    'margin-penjualan' => ['Margin Penjualan', 1],
+                ],
+                'Transaksi' => [
+                    'pengadaan' => ['Pengadaan', 2],
+                    'penerimaan' => ['Penerimaan', 3],
+                    'penjualan' => ['Penjualan', 4],
+                    'retur' => ['Retur ke Vendor', 3],
+                ],
+            ];
+        @endphp
 
-                <a class="menu-link" href="{{ route('barang.index') }}"
-                    @if (request()->routeIs('barang.*')) aria-current="page" @endif>
-                        Barang
-                </a>
+        <header class="dm-header">
+            <div class="dm-header-inner">
+                <div class="dm-identity">
+                    <strong>Daily Mart</strong>
+                    @if ($username && $namaRole)
+                        <span>{{ $username }} · {{ $namaRole }}</span>
+                    @endif
+                </div>
 
-                    <a class="menu-link" href="{{ route('vendor.index') }}"
-                    @if (request()->routeIs('vendor.*')) aria-current="page" @endif>
-                        Vendor
-                </a>
+                <nav class="dm-nav" aria-label="Navigasi utama">
+                    @if ($idRole === 5)
+                        <a class="dm-link" href="{{ route('dashboard.owner') }}"
+                        @if (request()->routeIs('dashboard.owner')) aria-current="page" @endif>
+                            Dashboard
+                        </a>
+                    @endif
+                    @foreach ($grupMenu as $judul => $daftar)
+                        @php
+                            $menu = array_filter(
+                                $daftar,
+                                fn ($item) => $idRole === 5 || $idRole === $item[1]
+                            );
+                        @endphp
 
-                <a class="menu-link" href="{{ route('role.index') }}"
-                @if (request()->routeIs('role.*')) aria-current="page" @endif>
-                    Role
-                </a>
+                        @if (count($menu) === 1)
+                            @php
+                            $modul = array_key_first($menu);
+                        @endphp
 
-                <a class="menu-link" href="{{ route('user.index') }}"
-                @if (request()->routeIs('user.*')) aria-current="page" @endif>
-                    User
-                </a>
+                            <a class="dm-link" href="{{ route($modul . '.index') }}"
+                            @if (request()->routeIs($modul . '.*')) aria-current="page" @endif>
+                                {{ $menu[$modul][0] }}
+                            </a>
+                        @elseif (count($menu) > 1)
+                            <details class="dm-dropdown">
+                                <summary>{{ $judul }}</summary>
+                                <div class="dm-dropdown-panel">
+                                    @foreach ($menu as $modul => [$label])
+                                        <a class="dm-link" href="{{ route($modul . '.index') }}"
+                                        @if (request()->routeIs($modul . '.*')) aria-current="page" @endif>
+                                            {{ $label }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </details>
+                        @endif
+                    @endforeach
 
-                <a class="menu-link" href="{{ route('margin-penjualan.index') }}"
-                @if (request()->routeIs('margin-penjualan.*')) aria-current="page" @endif>
-                    Margin Penjualan
-                </a>
+                    @if (in_array($idRole, [3, 4, 5], true))
+                        <a class="dm-link" href="{{ route('kartu-stok.index') }}"
+                        @if (request()->routeIs('kartu-stok.*')) aria-current="page" @endif>
+                            Kartu Stok
+                        </a>
+                    @endif
+                </nav>
 
-                <a class="menu-link" href="{{ route('pengadaan.index') }}"
-                   @if (request()->routeIs('pengadaan.*')) aria-current="page" @endif>
-                    Pengadaan
-                </a>
-
-                <a class="menu-link" href="{{ route('penerimaan.index') }}"
-                    @if (request()->routeIs('penerimaan.*')) aria-current="page" @endif>
-                    Penerimaan
-                </a>
-
-                <a class="menu-link" href="{{ route('penjualan.index') }}"
-                @if (request()->routeIs('penjualan.*')) aria-current="page" @endif>
-                    Penjualan
-                </a>
-
-                <a class="menu-link" href="{{ route('kartu-stok.index') }}"
-                @if (request()->routeIs('kartu-stok.*')) aria-current="page" @endif>
-                    Kartu Stok
-                </a>
-            </nav>
-        </aside>
-
-        <main>
-            <div class="panel">
-                @yield('content')
+                @if (session()->has('daily_mart_user.iduser'))
+                    <form class="dm-logout" method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit">Keluar</button>
+                    </form>
+                @endif
             </div>
+        </header>
+        <main class="dm-content">
+            @yield('content')
         </main>
     </div>
 </body>

@@ -20,7 +20,7 @@
             @foreach ($daftarPengadaan as $pengadaan)
                 <option value="{{ $pengadaan->idpengadaan }}"
                         @selected((int) $pengadaan->idpengadaan === $idPengadaan)>
-                    #{{ $pengadaan->idpengadaan }} — {{ $pengadaan->nama_vendor }}
+                    {{ sprintf('PGD-%06d', $pengadaan->idpengadaan) }} — {{ $pengadaan->nama_vendor }}
                 </option>
             @endforeach
         </select>

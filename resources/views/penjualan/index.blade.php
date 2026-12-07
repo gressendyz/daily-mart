@@ -32,7 +32,7 @@
             <tbody>
                 @forelse ($daftarPenjualan as $penjualan)
                     <tr>
-                        <td>#{{ $penjualan->idpenjualan }}</td>
+                        <td>{{ sprintf('PJL-%06d', $penjualan->idpenjualan) }}</td>
                         <td>{{ $penjualan->tanggal_penjualan ?? '—' }}</td>
                         <td>{{ $penjualan->nama_user ?? '—' }}</td>
                         <td>{{ $penjualan->margin ?? '—' }}</td>

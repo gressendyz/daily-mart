@@ -25,13 +25,12 @@
             color: #22376a;
         }
     </style>
+    <p>
+        <a href="{{ route('penerimaan.index') }}">← Daftar Penerimaan</a>
+    </p>
 
     <div class="page-heading">
-        <h1>Detail Penerimaan #{{ $penerimaan->idpenerimaan }}</h1>
-
-        <a class="button" href="{{ route('penerimaan.index') }}">
-            Kembali ke Daftar Penerimaan
-        </a>
+        <h1>Detail Penerimaan {{ sprintf('PNR-%06d', $penerimaan->idpenerimaan) }}</h1>
 
         <a class="button button-primary"
          href="{{ route('retur.create', $penerimaan->idpenerimaan) }}">
@@ -49,7 +48,7 @@
             <dd>
                 @if ($penerimaan->idpengadaan !== null)
                     <a href="{{ route('pengadaan.show', $penerimaan->idpengadaan) }}">
-                        #{{ $penerimaan->idpengadaan }}
+                        {{ sprintf('PGD-%06d', $penerimaan->idpengadaan) }}
                     </a>
                 @else
                     —

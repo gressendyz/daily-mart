@@ -170,7 +170,7 @@ class PengadaanController extends Controller
              FROM detail_pengadaan AS d
              JOIN barang AS b ON b.idbarang = d.idbarang
              WHERE d.idpengadaan = ?
-             ORDER BY b.nama, d.iddetail_pengadaan',
+             ORDER BY d.iddetail_pengadaan DESC',
             [$id]
         );
 

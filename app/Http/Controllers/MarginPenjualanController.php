@@ -22,8 +22,7 @@ class MarginPenjualanController extends Controller
                     WHEN 'Tidak Aktif' THEN 0
                     ELSE NULL
                 END AS status
-            FROM v_margin_penjualan
-            ORDER BY `No` DESC"
+            FROM v_margin_penjualan"
         );
 
         return view('margin-penjualan.index', compact('daftarMargin'));

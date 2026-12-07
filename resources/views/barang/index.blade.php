@@ -56,7 +56,7 @@
                                 @csrf
                                 @method('DELETE')
 
-                                <button type="submit">Hapus</button>
+                                <button class="purchase-delete" type="submit">Hapus</button>
                             </form>
                         </td>
                     </tr>

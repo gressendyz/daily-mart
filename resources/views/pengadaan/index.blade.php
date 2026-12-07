@@ -31,7 +31,7 @@
             <tbody>
                 @forelse ($daftarPengadaan as $pengadaan)
                     <tr>
-                        <td>{{ $pengadaan->idpengadaan }}</td>
+                        <td>{{ sprintf('PGD-%06d', $pengadaan->idpengadaan) }}</td>
                         <td>{{ $pengadaan->tanggal_pengadaan }}</td>
                         <td>{{ $pengadaan->nama_vendor }}</td>
                         <td class="money">

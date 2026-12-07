@@ -4,46 +4,46 @@
 
 @section('content')
     <style>
-        .pos-layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(300px, .8fr);
-            gap: 20px;
-            align-items: start;
-        }
-
-        .pos-panel {
-            min-width: 0;
-            padding: 16px;
-            border: 1px solid #bedcf5;
-            border-radius: 12px;
-        }
-
-        .pos-panel h2 { margin: 0 0 12px; font-size: 1.125rem; }
-        .pos-search { width: 100%; }
-        .pos-product, .pos-cart-item {
-            padding: 12px 0;
-            border-bottom: 1px solid #e1eaf4;
-        }
-
-        .pos-product:not([hidden]), .pos-line, .pos-quantity {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .pos-product small { display: block; color: #545a70; }
-        .pos-quantity { justify-content: flex-start; margin-top: 8px; }
-        .pos-submit { width: 100%; }
-
+        .pos-heading { margin-bottom: 24px; }
+        .pos-heading p { margin: 4px 0 0; color: #475569; }
+        .pos-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+        .pos-panel { min-width: 0; overflow: hidden; margin: 0; background: #fff; border: 1px solid #cfd8eb; border-radius: 12px; box-shadow: 0 1px 2px #142b5514; }
+        .pos-filter, .pos-cart-header, .pos-summary { padding: 16px; }
+        .pos-filter, .pos-summary { background: #f5f7fc; }
+        .pos-filter { border-bottom: 1px solid #cfd8eb; }
+        .pos-filter input { width: 100%; min-width: 0; }
+        .pos-products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 14px; padding: 16px; }
+        .pos-product { padding: 14px; border: 1px solid #cfd8eb; border-radius: 12px; min-width: 0; }
+        .pos-product:not([hidden]) { display: flex; flex-direction: column; }
+        .pos-product h2 { font-size: .95rem; margin: 0; overflow-wrap: anywhere; }
+        .pos-stock { display: block; margin-top: 3px; color: #475569; }
+        .pos-product-bottom { margin-top: auto; padding-top: 12px; }
+        .pos-price { display: block; border-top: 1px solid #cfd8eb; padding-block: 8px; font-size: 1.15rem; }
+        .pos-product button, .pos-submit { width: 100%; }
+        .pos-cart-header, .pos-row, .pos-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .pos-cart-header { border-bottom: 1px solid #cfd8eb; }
+        .pos-cart-header h2 { margin: 0; font-size: 1.2rem; }
+        .pos-empty, .pos-cart-item { margin: 0; padding: 14px 16px; }
+        .pos-cart-item { border-bottom: 1px solid #cfd8eb; }
+        .pos-cart-item small { display: block; color: #475569; }
+        .pos-controls { justify-content: flex-start; flex-wrap: wrap; margin-top: 8px; }
+        .pos-controls button { min-width: 32px; min-height: 32px; padding: 4px 8px; background: #fff; color: #142b55; border: 1px solid #cfd8eb; }
+        .pos-controls button:enabled:hover { background: #eff3ff; }
+        .pos-controls .pos-remove { margin-left: auto; color: #9f1239; }
+        .pos-summary p { margin: 0 0 8px; }
+        .pos-summary .pos-total { border-top: 1px solid #cfd8eb; padding-top: 8px; font-size: 1.15rem; }
+        .pos-amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
         @media (max-width: 800px) {
-            .pos-layout { grid-template-columns: 1fr; }
+            .pos-layout { grid-template-columns: minmax(0, 1fr); }
         }
     </style>
 
-    <div class="page-heading">
-        <h1>Kasir Penjualan</h1>
-        <a class="button" href="{{ route('penjualan.index') }}">Riwayat Penjualan</a>
+    <div class="page-heading pos-heading">
+        <h1>Buat Penjualan</h1>
+
+        <a class="button button-primary pos-history" href="{{ route('penjualan.index') }}">
+            Riwayat Penjualan
+        </a>
     </div>
 
     @if ($errors->any())
@@ -60,45 +60,40 @@
         <p>Belum ada barang aktif dengan stok tersedia.</p>
     @else
         <div class="pos-layout">
-            <section class="pos-panel" aria-labelledby="judul-produk">
-                <h2 id="judul-produk">Barang</h2>
-                <input id="cari-barang" class="pos-search" type="search"
-                       placeholder="Cari nama barang…" aria-label="Cari nama barang">
-
-                <p id="hasil-kosong" hidden>Barang tidak ditemukan.</p>
-
-                @foreach ($daftarBarang as $barang)
-                    <div class="pos-product" data-product-name="{{ $barang->nama }}">
-                        <div>
-                            <strong>{{ $barang->nama }}</strong>
-                            <small>
-                                Rp{{ number_format($barang->harga_jual, 0, ',', '.') }}
-                                · Stok {{ $barang->stok }}
-                            </small>
-                        </div>
-
-                        <button type="button" data-add="{{ $barang->idbarang }}"
-                                aria-label="Tambah {{ $barang->nama }}">
-                            Tambah
-                        </button>
-                    </div>
-                @endforeach
+            <section class="pos-panel" aria-label="Daftar barang">
+                <div class="pos-filter">
+                    <input id="cari-barang" type="search" placeholder="Cari nama barang…" aria-label="Cari nama barang">
+                </div>
+                <p class="pos-empty" id="hasil-kosong" hidden>Barang tidak ditemukan.</p>
+                <div class="pos-products">
+                    @foreach ($daftarBarang as $barang)
+                        <article class="pos-product" data-product-name="{{ $barang->nama }}">
+                            <h2>{{ $barang->nama }}</h2>
+                            <small class="pos-stock">Stok {{ $barang->stok }}</small>
+                            <div class="pos-product-bottom">
+                                <strong class="pos-price">Rp{{ number_format($barang->harga_jual, 0, ',', '.') }}</strong>
+                                <button type="button" data-add="{{ $barang->idbarang }}"
+                                        aria-label="Tambah {{ $barang->nama }}">＋ Tambah</button>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
             </section>
 
             <form class="pos-panel" method="POST" action="{{ route('penjualan.store') }}">
                 @csrf
-                <h2>Keranjang</h2>
-                <p id="keranjang-kosong">Belum ada barang di keranjang.</p>
+                <div class="pos-cart-header">
+                    <h2>Keranjang Belanja</h2>
+                    <span id="jumlah-item" aria-live="polite">0 item</span>
+                </div>
+                <p class="pos-empty" id="keranjang-kosong">Belum ada barang di keranjang.</p>
                 <div id="isi-keranjang"></div>
-
-                <p class="pos-line">
-                    <span>Subtotal sebelum PPN</span>
-                    <strong id="subtotal" aria-live="polite">Rp0</strong>
-                </p>
-
-                <button class="pos-submit" id="simpan-penjualan" type="submit" disabled>
-                    Simpan Penjualan
-                </button>
+                <div class="pos-summary" aria-live="polite">
+                    <p class="pos-row"><span>Subtotal</span><strong class="pos-amount" id="subtotal">Rp0</strong></p>
+                    <p class="pos-row"><span>Estimasi PPN (11%)</span><span class="pos-amount" id="ppn">Rp0</span></p>
+                    <p class="pos-row pos-total"><strong>Estimasi Total</strong><strong class="pos-amount" id="total">Rp0</strong></p>
+                    <button class="pos-submit" id="simpan-penjualan" type="submit" disabled>Simpan Penjualan</button>
+                </div>
             </form>
         </div>
 
@@ -110,11 +105,7 @@
                 const keranjang = new Map();
                 const format = new Intl.NumberFormat('id-ID');
                 const rupiah = nilai => 'Rp' + format.format(nilai);
-
                 const isi = document.getElementById('isi-keranjang');
-                const kosong = document.getElementById('keranjang-kosong');
-                const subtotal = document.getElementById('subtotal');
-                const simpan = document.getElementById('simpan-penjualan');
                 const tombolTambah = document.querySelectorAll('[data-add]');
 
                 for (const baris of Object.values(inputLama ?? {})) {
@@ -127,21 +118,24 @@
                     }
                 }
 
-                function kontrol(teks, label, aksi) {
-                    const tombol = document.createElement('button');
+                function elemen(tag, className, teks) {
+                    const node = document.createElement(tag);
+                    node.className = className;
+                    if (teks !== undefined) node.textContent = teks;
+                    return node;
+                }
+
+                function kontrol(teks, label, idKontrol, aksi, className = '') {
+                    const tombol = elemen('button', className, teks);
                     tombol.type = 'button';
-                    tombol.textContent = teks;
+                    tombol.id = idKontrol;
                     tombol.setAttribute('aria-label', label);
                     tombol.addEventListener('click', aksi);
                     return tombol;
                 }
 
-                function ubahJumlah(id, perubahan, fokus) {
-                    const jumlah = (keranjang.get(id) ?? 0) + perubahan;
-                    const stok = Number(katalog.get(id).stok);
-
-                    if (jumlah > stok) return;
-
+                function aturJumlah(id, jumlah, fokus) {
+                    if (jumlah > Number(katalog.get(id).stok)) return;
                     if (jumlah <= 0) {
                         keranjang.delete(id);
                     } else {
@@ -149,58 +143,47 @@
                     }
 
                     tampilkanKeranjang();
-
                     if (fokus) {
-                        (document.getElementById(`${fokus}-${id}`)
-                            ?? document.querySelector(`[data-add="${id}"]`))?.focus();
+                        const kontrolBaru = document.getElementById(fokus + '-' + id);
+                        const kurang = document.getElementById('kurang-' + id);
+                        const tombolKatalog = [...tombolTambah].find(tombol => tombol.dataset.add === id);
+                        (kontrolBaru && !kontrolBaru.disabled ? kontrolBaru : kurang ?? tombolKatalog)?.focus();
                     }
                 }
 
                 function tampilkanKeranjang() {
                     isi.replaceChildren();
-                    let total = 0;
+                    let subtotal = 0;
 
                     for (const [id, jumlah] of keranjang) {
                         const barang = katalog.get(id);
                         const harga = Number(barang.harga_jual);
-                        total += harga * jumlah;
+                        subtotal += harga * jumlah;
 
-                        const baris = document.createElement('div');
-                        baris.className = 'pos-cart-item';
+                        const baris = elemen('div', 'pos-cart-item');
+                        const ringkasan = elemen('div', 'pos-row');
+                        const nama = elemen('div', '');
+                        nama.append(elemen('strong', '', barang.nama), elemen('small', '', rupiah(harga) + ' / satuan'));
+                        ringkasan.append(nama, elemen('strong', 'pos-amount', rupiah(harga * jumlah)));
 
-                        const ringkasan = document.createElement('div');
-                        ringkasan.className = 'pos-line';
-
-                        const nama = document.createElement('strong');
-                        nama.textContent = barang.nama;
-                        const nilai = document.createElement('span');
-                        nilai.textContent = rupiah(harga * jumlah);
-                        ringkasan.append(nama, nilai);
-
-                        const kuantitas = document.createElement('div');
-                        kuantitas.className = 'pos-quantity';
-                        const kurang = kontrol('−', `Kurangi ${barang.nama}`,
-                            () => ubahJumlah(id, -1, 'kurang'));
-                        kurang.id = `kurang-${id}`;
-
-                        const angka = document.createElement('span');
-                        angka.textContent = `${jumlah} × ${rupiah(harga)}`;
-
-                        const tambah = kontrol('+', `Tambah ${barang.nama}`,
-                            () => ubahJumlah(id, 1, 'tambah'));
-                        tambah.id = `tambah-${id}`;
+                        const kontrolJumlah = elemen('div', 'pos-controls');
+                        const kurang = kontrol('−', 'Kurangi ' + barang.nama, 'kurang-' + id,
+                            () => aturJumlah(id, jumlah - 1, 'kurang'));
+                        const tambah = kontrol('+', 'Tambah ' + barang.nama, 'tambah-' + id,
+                            () => aturJumlah(id, jumlah + 1, 'tambah'));
                         tambah.disabled = jumlah >= Number(barang.stok);
-                        kuantitas.append(kurang, angka, tambah);
-                        baris.append(ringkasan, kuantitas);
+                        const hapus = kontrol('Hapus', 'Hapus ' + barang.nama, 'hapus-' + id,
+                            () => aturJumlah(id, 0, 'hapus'), 'pos-remove');
+                        kontrolJumlah.append(kurang, elemen('span', '', String(jumlah)), tambah, hapus);
+                        baris.append(ringkasan, kontrolJumlah);
 
-                        for (const [kolom, nilaiInput] of Object.entries({ idbarang: id, jumlah })) {
+                        for (const [kolom, nilai] of Object.entries({ idbarang: id, jumlah })) {
                             const input = document.createElement('input');
                             input.type = 'hidden';
-                            input.name = `barang[${id}][${kolom}]`;
-                            input.value = nilaiInput;
+                            input.name = 'barang[' + id + '][' + kolom + ']';
+                            input.value = nilai;
                             baris.append(input);
                         }
-
                         isi.append(baris);
                     }
 
@@ -209,13 +192,20 @@
                         tombol.disabled = (keranjang.get(id) ?? 0) >= Number(katalog.get(id).stok);
                     }
 
-                    kosong.hidden = keranjang.size > 0;
-                    simpan.disabled = keranjang.size === 0;
-                    subtotal.textContent = rupiah(total);
+                    const ppn = Math.round(subtotal * 11 / 100);
+                    document.getElementById('subtotal').textContent = rupiah(subtotal);
+                    document.getElementById('ppn').textContent = rupiah(ppn);
+                    document.getElementById('total').textContent = rupiah(subtotal + ppn);
+                    document.getElementById('jumlah-item').textContent = keranjang.size + ' item';
+                    document.getElementById('keranjang-kosong').hidden = keranjang.size > 0;
+                    document.getElementById('simpan-penjualan').disabled = keranjang.size === 0;
                 }
 
                 for (const tombol of tombolTambah) {
-                    tombol.addEventListener('click', () => ubahJumlah(tombol.dataset.add, 1));
+                    tombol.addEventListener('click', () => {
+                        const id = tombol.dataset.add;
+                        aturJumlah(id, (keranjang.get(id) ?? 0) + 1);
+                    });
                 }
 
                 document.getElementById('cari-barang').addEventListener('input', event => {

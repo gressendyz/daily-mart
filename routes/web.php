@@ -12,6 +12,7 @@ use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\KartuStokController;
 use App\Http\Controllers\ReturController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardOwnerController;
 use App\Http\Middleware\AksesRole;
 
 use Illuminate\Support\Facades\Route;
@@ -158,3 +159,8 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 Route::get('/masuk', [AuthController::class, 'home'])->name('daily-mart.home');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Dashboard Owner
+Route::get('/dashboard', [DashboardOwnerController::class, 'index'])
+    ->middleware(AksesRole::class . ':5')
+    ->name('dashboard.owner');

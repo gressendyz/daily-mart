@@ -18,7 +18,7 @@ class AksesRole
         }
 
         $user = DB::selectOne(
-            'SELECT r.idrole
+            'SELECT r.idrole, u.username, r.nama_role
              FROM `user` AS u
              JOIN `role` AS r ON r.idrole = u.idrole
              WHERE u.iduser = ?',
@@ -40,7 +40,9 @@ class AksesRole
             'Role akunmu tidak punya akses ke halaman ini.'
         );
 
-        $request->attributes->set('daily_mart_role', $idRole);
+        $request->attributes->set('daily_mart_role', (int) $user->idrole);
+        $request->attributes->set('daily_mart_username', $user->username);
+        $request->attributes->set('daily_mart_role_name', $user->nama_role);
 
         return $next($request);
     }

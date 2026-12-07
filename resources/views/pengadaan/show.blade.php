@@ -8,7 +8,7 @@
             <span aria-hidden="true">←</span> Daftar Pengadaan
         </a>
 
-        <h1>Detail Pengadaan #{{ $pengadaan->idpengadaan }}</h1>
+        <h1>Detail Pengadaan {{ sprintf('PGD-%06d', $pengadaan->idpengadaan) }}</h1>
 
         <dl class="purchase-meta">
             <div>

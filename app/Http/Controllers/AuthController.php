@@ -72,7 +72,7 @@ class AuthController extends Controller
             2 => 'pengadaan.index',
             3 => 'penerimaan.index',
             4 => 'penjualan.create',
-            5 => 'penjualan.index',
+            5 => 'dashboard.owner',
             default => null,
         };
 
