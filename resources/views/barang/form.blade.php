@@ -28,33 +28,15 @@
         </p>
 
         <p>
-            <label for="idvendor">Vendor</label><br>
-            <select id="idvendor" name="idvendor" required>
-                <option value="">Pilih vendor</option>
-
-                @foreach ($daftarVendor as $vendor)
-                    <option value="{{ $vendor->idvendor }}"
-                            data-punya-barang="{{ (int) $vendor->punya_barang }}"
-                            @selected((string) old('idvendor', $barang?->idvendor) === (string) $vendor->idvendor)>
-                        {{ $vendor->nama_vendor }}
-                    </option>
-                @endforeach
-            </select>
-        </p>
-
-        <p>
             <label for="jenis">Jenis Barang</label><br>
-            <select id="jenis" name="jenis" aria-describedby="pesan-jenis" required>
+            <select id="jenis" name="jenis" required>
                 <option value="">Pilih jenis</option>
-
                 @foreach ($jenisBarang as $kode => $label)
                     <option value="{{ $kode }}" @selected(old('jenis', $barang?->jenis) === $kode)>
                         {{ $label }}
                     </option>
                 @endforeach
             </select>
-
-            <small id="pesan-jenis" aria-live="polite"></small>
         </p>
 
         <p>
@@ -97,59 +79,13 @@
         </p>
 
         <div class="barang-form-actions">
-        <button type="submit">
-            {{ $barang ? 'Simpan Perubahan' : 'Simpan Barang' }}
-        </button>
+            <button type="submit">
+                {{ $barang ? 'Simpan Perubahan' : 'Simpan Barang' }}
+            </button>
 
-        <a class="button barang-form-cancel" href="{{ route('barang.index') }}">
-            Batal
-        </a>
-</div>
+            <a class="button barang-form-cancel" href="{{ route('barang.index') }}">
+                Batal
+            </a>
+        </div>
     </form>
-
-    @if ($barang === null)
-    <script>
-        const vendor = document.getElementById('idvendor');
-        const jenis = document.getElementById('jenis');
-        const pesan = document.getElementById('pesan-jenis');
-
-        const jenisPerVendor = {{ Illuminate\Support\Js::from($jenisPerVendor) }};
-        const semuaJenis = {{ Illuminate\Support\Js::from($jenisBarang) }};
-
-        function isiPilihanJenis() {
-            const pilihanLama = jenis.value;
-            const idVendor = vendor.value;
-            const punyaBarang = vendor.selectedOptions[0]?.dataset.punyaBarang === '1';
-            const kodeJenis = punyaBarang
-                ? (jenisPerVendor[idVendor] ?? [])
-                : Object.keys(semuaJenis);
-
-            jenis.replaceChildren(new Option('Pilih jenis', ''));
-            jenis.disabled = !idVendor || kodeJenis.length === 0;
-
-            if (!idVendor) {
-                pesan.textContent = 'Pilih vendor terlebih dahulu.';
-                return;
-            }
-
-            for (const kode of kodeJenis) {
-                jenis.add(new Option(semuaJenis[kode], kode));
-            }
-
-            if (kodeJenis.includes(pilihanLama)) {
-                jenis.value = pilihanLama;
-            }
-
-            pesan.textContent = !punyaBarang
-                ? 'Katalog vendor masih kosong. Pilih jenis untuk barang pertama.'
-                : kodeJenis.length === 0
-                    ? 'Katalog vendor belum memiliki kode jenis yang valid.'
-                    : '';
-        }
-
-        vendor.addEventListener('change', isiPilihanJenis);
-        isiPilihanJenis();
-    </script>
-@endif
 @endsection
-

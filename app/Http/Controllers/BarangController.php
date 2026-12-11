@@ -32,54 +32,21 @@ class BarangController extends Controller
         return $this->tampilkanForm(null);
     }
 
-    public function store(Request $request)
+   public function store(Request $request)
     {
         $data = $this->validasiBarang($request, true);
 
-        DB::transaction(function () use ($data) {
-            $vendor = DB::selectOne(
-                'SELECT idvendor FROM vendor WHERE idvendor = ? FOR UPDATE',
-                [$data['idvendor']]
-            );
-
-            if ($vendor === null) {
-                throw ValidationException::withMessages([
-                    'idvendor' => 'Vendor yang dipilih tidak tersedia.',
-                ]);
-            }
-
-            $katalog = DB::selectOne(
-                'SELECT idbarang FROM vendor_barang
-                WHERE idvendor = ?
-                LIMIT 1 FOR UPDATE',
-                [$data['idvendor']]
-            );
-
-            $jenisTersedia = DB::selectOne(
-                'SELECT jenis FROM v_jenis_vendor
-                WHERE idvendor = ? AND jenis = ?
-                LIMIT 1',
-                [$data['idvendor'], $data['jenis']]
-            );
-
-            if ($katalog !== null && $jenisTersedia === null) {
-                throw ValidationException::withMessages([
-                    'jenis' => 'Jenis barang ini belum tersedia di katalog vendor.',
-                ]);
-            }
-
-            DB::statement(
-                'CALL sp_tambah_barang_vendor(?, ?, ?, ?, ?, ?)',
-                [
-                    $data['nama'],
-                    $data['jenis'],
-                    $data['idsatuan'],
-                    $data['harga'],
-                    $data['status'],
-                    $data['idvendor'],
-                ]
-            );
-        }, 3);
+        DB::insert(
+            'INSERT INTO barang (nama, jenis, idsatuan, harga, status)
+            VALUES (?, ?, ?, ?, ?)',
+            [
+                $data['nama'],
+                $data['jenis'],
+                $data['idsatuan'],
+                $data['harga'],
+                $data['status'],
+            ]
+        );
 
         return redirect()
             ->route('barang.index')
@@ -89,12 +56,9 @@ class BarangController extends Controller
     public function edit(int|string $id)
     {
         $barang = DB::selectOne(
-            'SELECT b.idbarang, b.nama, b.jenis, b.idsatuan,
-                    b.harga, b.status, vb.idvendor
-             FROM barang AS b
-             LEFT JOIN vendor_barang AS vb ON vb.idbarang = b.idbarang
-             WHERE b.idbarang = ?
-             LIMIT 1',
+            'SELECT idbarang, nama, jenis, idsatuan, harga, status
+            FROM barang
+            WHERE idbarang = ?',
             [$id]
         );
 
@@ -112,8 +76,8 @@ class BarangController extends Controller
 
             DB::update(
                 'UPDATE barang
-                 SET nama = ?, jenis = ?, idsatuan = ?, status = ?
-                 WHERE idbarang = ?',
+                SET nama = ?, jenis = ?, idsatuan = ?, status = ?
+                WHERE idbarang = ?',
                 [
                     $data['nama'],
                     $data['jenis'],
@@ -122,26 +86,6 @@ class BarangController extends Controller
                     $id,
                 ]
             );
-
-            $katalog = DB::selectOne(
-                'SELECT idvendor
-                 FROM vendor_barang
-                 WHERE idbarang = ?
-                 LIMIT 1',
-                [$id]
-            );
-
-            if ((int) $katalog?->idvendor !== (int) $data['idvendor']) {
-                DB::delete(
-                    'DELETE FROM vendor_barang WHERE idbarang = ?',
-                    [$id]
-                );
-
-                DB::insert(
-                    'INSERT INTO vendor_barang (idbarang, idvendor) VALUES (?, ?)',
-                    [$id, $data['idvendor']]
-                );
-            }
         });
 
         return redirect()
@@ -154,11 +98,6 @@ class BarangController extends Controller
         try {
             DB::transaction(function () use ($id) {
                 $this->kunciBarang($id);
-
-                DB::delete(
-                    'DELETE FROM vendor_barang WHERE idbarang = ?',
-                    [$id]
-                );
 
                 DB::delete(
                     'DELETE FROM barang WHERE idbarang = ?',
@@ -186,33 +125,14 @@ class BarangController extends Controller
     {
         $daftarSatuan = DB::select(
             'SELECT idsatuan, nama_satuan
-             FROM satuan
-             ORDER BY nama_satuan, idsatuan'
+            FROM satuan
+            ORDER BY nama_satuan, idsatuan'
         );
-
-        $daftarVendor = DB::select(
-            'SELECT v.idvendor, v.nama_vendor,
-                    EXISTS (
-                        SELECT 1
-                        FROM vendor_barang AS vb
-                        WHERE vb.idvendor = v.idvendor
-                    ) AS punya_barang
-             FROM vendor AS v
-             ORDER BY v.nama_vendor, v.idvendor'
-        );
-
-        $jenisPerVendor = collect(
-            DB::select('SELECT idvendor, jenis FROM v_jenis_vendor')
-        )
-            ->groupBy('idvendor')
-            ->map(fn ($baris) => $baris->pluck('jenis')->all());
 
         return view('barang.form', [
             'barang' => $barang,
             'jenisBarang' => self::JENIS_BARANG,
             'daftarSatuan' => $daftarSatuan,
-            'daftarVendor' => $daftarVendor,
-            'jenisPerVendor' => $jenisPerVendor,
         ]);
     }
 
@@ -222,7 +142,6 @@ class BarangController extends Controller
             'nama' => ['required', 'string', 'max:45'],
             'jenis' => ['required', Rule::in(array_keys(self::JENIS_BARANG))],
             'idsatuan' => ['required', 'integer'],
-            'idvendor' => ['required', 'integer'],
             'status' => ['required', 'in:0,1'],
         ];
 
@@ -232,7 +151,6 @@ class BarangController extends Controller
 
         $data = $request->validate($aturan, [], [
             'idsatuan' => 'satuan',
-            'idvendor' => 'vendor',
             'harga' => 'harga master',
         ]);
 
@@ -241,23 +159,10 @@ class BarangController extends Controller
             [$data['idsatuan']]
         );
 
-        $vendor = DB::selectOne(
-            'SELECT idvendor FROM vendor WHERE idvendor = ?',
-            [$data['idvendor']]
-        );
-
-        $pesan = [];
-
         if ($satuan === null) {
-            $pesan['idsatuan'] = 'Satuan yang dipilih tidak tersedia.';
-        }
-
-        if ($vendor === null) {
-            $pesan['idvendor'] = 'Vendor yang dipilih tidak tersedia.';
-        }
-
-        if ($pesan !== []) {
-            throw ValidationException::withMessages($pesan);
+            throw ValidationException::withMessages([
+                'idsatuan' => 'Satuan yang dipilih tidak tersedia.',
+            ]);
         }
 
         return $data;
