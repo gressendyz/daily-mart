@@ -10,7 +10,7 @@
 
     <div class="panel" style="max-width: 640px">
         @if ($errors->any())
-            <ul role="alert">
+            <ul class="purchase-notice purchase-error" role="alert">
                 @foreach ($errors->all() as $pesan)
                     <li>{{ $pesan }}</li>
                 @endforeach

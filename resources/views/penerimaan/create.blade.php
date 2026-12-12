@@ -6,7 +6,7 @@
     <h1>Buat Penerimaan</h1>
 
     @if ($errors->any())
-        <ul role="alert">
+        <ul class="purchase-notice purchase-error" role="alert">
             @foreach ($errors->all() as $pesan)
                 <li>{{ $pesan }}</li>
             @endforeach
@@ -78,7 +78,9 @@
                                                name="barang[{{ $loop->index }}][harga_satuan_terima]"
                                                aria-label="Harga aktual {{ $barang->nama }}"
                                                min="1" max="2147483647" step="1"
-                                               value="{{ $lama['harga_satuan_terima'] ?? '' }}">
+                                               value="{{ array_key_exists('harga_satuan_terima', $lama)
+                                                    ? $lama['harga_satuan_terima']
+                                                    : ((int) $barang->harga_master > 0 ? $barang->harga_master : '') }}">
                                     </td>
                                 @else
                                     <td colspan="2">Sudah lengkap</td>

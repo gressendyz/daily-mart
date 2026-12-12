@@ -5,22 +5,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Dashboard') | Daily Mart</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --page-bg: #eff3ff;
-            --text: #101f34;
-            --border: #cfd8eb;
-            --sidebar-start: #142b55;
-            --sidebar-end: #37306b;
-            --menu-active: #dbeafe;
-            --table-header: #f5f7fc;
-            --navy: #0052d6;
-            --navy-hover: #003fa8;
+            --accent: #47a5ff;
+            --accent-hover: #2e95fa;
+            --accent-active: #1d86ee;
+            --ink: #000000;
+            --muted: #4c5055;
+            --surface: #ffffff;
+            --brand-orange: #ff8f00;
+
+            --font-heading: 'Montserrat', system-ui, sans-serif;
+            --font-body: 'Roboto', system-ui, sans-serif;
+            --page-bg: #dce7f2;
+            --border: #dce6f2;
+            --field-border: #a2b5c8;
+            --table-header: #ecf5ff;
+            --table-hover-bg: #f5faff;
+            --card-border: var(--border);
+            --card-shadow: 0 4px 14px rgb(0 0 0 / 5%), 0 1px 3px rgb(0 0 0 / 4%);
+
+            --text: var(--ink);
+            --sidebar-start: #142b49;
+            --header-end: #245a87;
+            --navy: #174985;
+            --warning-bg: #fff3e0;
+            --warning-text: #713700;
             --danger-bg: #fce8eb;
             --danger-hover: #f8d1d9;
             --danger-text: #8a243b;
+            --error-bg: var(--danger-bg);
+            --error-text: var(--danger-text);
         }
+    </style>
 
+    <style>
         * {
             box-sizing: border-box;
         }
@@ -29,7 +51,7 @@
             margin: 0;
             background: var(--page-bg);
             color: var(--text);
-            font: 16px/1.5 system-ui, sans-serif;
+            font: 16px/1.5 var(--font-body);
         }
 
         .dm-shell {
@@ -37,7 +59,7 @@
         }
 
         .dm-header {
-            background: var(--sidebar-start);
+            background: linear-gradient(105deg, var(--sidebar-start), var(--header-end));
             color: #fff;
         }
 
@@ -69,7 +91,7 @@
         }
 
         .dm-identity span {
-            color: #dbeafe;
+            color: #dceeff;
             font-size: .85rem;
             overflow-wrap: anywhere;
         }
@@ -96,13 +118,18 @@
         }
 
         .dm-header :is(.dm-link, summary, button):hover,
-        .dm-link[aria-current="page"],
         .dm-dropdown[open] summary {
             background: #ffffff20;
         }
 
+        .dm-header .dm-link[aria-current="page"],
+        .dm-header .dm-link[aria-current="page"]:hover {
+            background: rgb(255 255 255 / 16%);
+            color: #fff;
+        }
+
         .dm-header :is(a, summary, button):focus-visible {
-            outline: 2px solid white;
+            outline: 2px solid var(--accent);
             outline-offset: 2px;
         }
 
@@ -133,7 +160,7 @@
         .dm-header .dm-logout button {
             flex-shrink: 0;
             background: transparent;
-            border: 1px solid #9cb2d1;
+            border: 1px solid #ffffff66;
             cursor: pointer;
         }
 
@@ -201,6 +228,17 @@
             border-bottom: 0;
         }
 
+        .dm-content h1,
+        .dm-content h2,
+        .dm-content h3,
+        .dm-identity strong {
+            font-family: var(--font-heading);
+        }
+
+        .dm-content tbody tr:hover td {
+            background-color: var(--table-hover-bg);
+        }
+
         .money,
         .purchase-money {
             text-align: right;
@@ -222,8 +260,8 @@
             padding: 8px 12px;
             border: 0;
             border-radius: 8px;
-            background: var(--navy);
-            color: #fff;
+            background: var(--accent);
+            color: var(--ink);
             font: inherit;
             text-decoration: none;
             cursor: pointer;
@@ -232,7 +270,7 @@
         button:enabled:hover,
         .button:hover,
         a.button-primary:hover {
-            background: var(--navy-hover);
+            background: var(--accent-hover);
         }
 
         button:disabled {
@@ -253,20 +291,21 @@
         }
 
         .detail-button:hover {
-            background: var(--navy);
-            color: #fff;
+            background: var(--accent);
+            color: var(--ink);
         }
 
-        main :is(a, button, input, select):focus-visible {
+        main :is(a, button, input, select, textarea):focus-visible {
             outline: 2px solid var(--navy);
             outline-offset: 2px;
         }
 
         input,
-        select {
+        select,
+        textarea {
             max-width: 100%;
             padding: 8px;
-            border: 1px solid #aebdd1;
+            border: 1px solid var(--field-border);
             border-radius: 8px;
             background: #fff;
             color: var(--text);
@@ -334,7 +373,7 @@
         }
 
         .purchase-meta dt {
-            color: #475569;
+            color: var(--muted);
             font-size: .85rem;
         }
 
@@ -436,8 +475,8 @@
             }
 
             .barang-form-actions .barang-form-cancel {
-                background: #eff3ff;
-                color: #22376a;
+                background: var(--page-bg);
+                color: var(--navy);
             }
 
             .barang-form-actions .barang-form-cancel:hover {
@@ -445,8 +484,9 @@
             }
         }
     </style>
+    @stack('head')
 </head>
-<body>
+<body class="@yield('body_class')">
     <div class="app dm-shell">
         @php
             $idRole = request()->attributes->get('daily_mart_role');

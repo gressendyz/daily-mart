@@ -52,7 +52,10 @@
                                 Rp{{ number_format($barang->harga_satuan, 0, ',', '.') }}
                             </td>
                             <td>
-                                <form class="purchase-qty" method="POST"
+                                @if ((int) $barang->sudah_diterima === 1)
+                                    {{ $barang->jumlah }}
+                                @else
+                                    <form class="purchase-qty" method="POST"
                                       action="{{ route('pengadaan.detail.update', [
                                           $pengadaan->idpengadaan,
                                           $barang->iddetail_pengadaan,
@@ -70,12 +73,17 @@
                                         Simpan
                                     </button>
                                 </form>
+                                @endif
+
                             </td>
                             <td class="purchase-money">
                                 Rp{{ number_format($barang->sub_total, 0, ',', '.') }}
                             </td>
                             <td>
-                                <form method="POST"
+                            @if ((int) $barang->sudah_diterima === 1)
+                                <span>Sudah diterima</span>
+                            @else
+                                    <form method="POST"
                                       action="{{ route('pengadaan.detail.destroy', [
                                           $pengadaan->idpengadaan,
                                           $barang->iddetail_pengadaan,
@@ -89,6 +97,7 @@
                                         Hapus
                                     </button>
                                 </form>
+                            @endif
                             </td>
                         </tr>
                     @empty

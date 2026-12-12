@@ -1,0 +1,30 @@
+:root {
+    --accent: #47a5ff;
+    --accent-hover: #2e95fa;
+    --accent-active: #1d86ee;
+    --ink: #000000;
+    --muted: #4c5055;
+    --surface: #ffffff;
+    --brand-orange: #ff8f00;
+
+    --font-heading: 'Montserrat', system-ui, sans-serif;
+    --font-body: 'Roboto', system-ui, sans-serif;
+    --page-bg: #f3f8fe;
+    --border: #dce6f2;
+    --field-border: #a2b5c8;
+    --table-header: #ecf5ff;
+    --table-hover-bg: #f5faff;
+    --card-border: var(--border);
+    --card-shadow: 0 4px 14px rgb(0 0 0 / 5%), 0 1px 3px rgb(0 0 0 / 4%);
+
+    --text: var(--ink);
+    --sidebar-start: var(--ink);
+    --navy: #174985;
+    --warning-bg: #fff3e0;
+    --warning-text: #713700;
+    --danger-bg: #fce8eb;
+    --danger-hover: #f8d1d9;
+    --danger-text: #8a243b;
+    --error-bg: var(--danger-bg);
+    --error-text: var(--danger-text);
+}

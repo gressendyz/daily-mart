@@ -14,10 +14,10 @@
     <style>
         .stok-heading { margin-bottom: 24px; }
         .stok-heading h1 { margin: 0; }
-        .stok-heading p { margin: 4px 0 0; color: #475569; }
+        .stok-heading p { margin: 4px 0 0; color: var(--muted); }
         .stok-filter,
         .stok-tabel {
-            border: 1px solid #cfd8eb;
+            border: 1px solid var(--border);
             border-radius: 12px;
             background: #fff;
             box-shadow: 0 1px 2px rgb(20 43 85 / 8%);
@@ -37,15 +37,15 @@
         .stok-filter-aksi { display: flex; flex-wrap: wrap; gap: 8px; }
         .stok-tabel { overflow-x: auto; }
         .stok-tabel table { width: 100%; border-collapse: collapse; }
-        .stok-tabel :is(th, td) { padding: 14px 16px; border-bottom: 1px solid #cfd8eb; text-align: left; }
-        .stok-tabel thead th { background: #f5f7fc; color: #334155; }
+        .stok-tabel :is(th, td) { padding: 14px 16px; border-bottom: 1px solid var(--border); text-align: left; }
+        .stok-tabel thead th { background: var(--table-header); color: var(--muted); }
         .stok-tabel .stok-angka { text-align: right; font-variant-numeric: tabular-nums; }
-        .stok-tabel .stok-nomor { white-space: nowrap; font: .9em ui-monospace, Consolas, monospace; }
+        .stok-tabel .stok-nomor { white-space: nowrap; font: inherit; }
         .stok-label { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: .85em; white-space: nowrap; }
         .stok-label-masuk { background: #dcfce7; color: #166534; }
         .stok-label-keluar { background: #fee2e2; color: #991b1b; }
-        .stok-label-retur { background: #fef3c7; color: #92400e; }
-        .stok-label-lain { background: #f1f5f9; color: #334155; }
+        .stok-label-retur { background: var(--warning-bg); color: var(--warning-text); }
+        .stok-label-lain { background: #f1f5f9; color: var(--muted); }
     </style>
 
     <div class="stok-heading">
@@ -54,7 +54,7 @@
     </div>
 
     @if ($errors->any())
-        <ul role="alert">
+        <ul class="purchase-notice purchase-error" role="alert">
             @foreach ($errors->all() as $pesan)
                 <li>{{ $pesan }}</li>
             @endforeach
@@ -116,7 +116,7 @@
                     @endphp
                     <tr>
                         <td>{{ $mutasi->created_at ?? '—' }}</td>
-                        <td><strong>{{ $mutasi->nama_barang ?? '—' }}</strong></td>
+                        <td>{{ $mutasi->nama_barang ?? '—' }}</td>
                         <td class="stok-nomor">{{ $referensi ?? '—' }}</td>
                         <td>
                             <span class="stok-label stok-label-{{ $info['warna'] ?? 'lain' }}">

@@ -9,10 +9,10 @@
         .staff-cards, .staff-panels { display: grid; gap: 16px; }
         .staff-cards { grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); margin-bottom: 24px; }
         .staff-panels { grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); align-items: start; }
-        .staff-card { min-width: 0; border: 1px solid #cfd8eb; border-radius: 12px; background: #fff; }
-        .staff-stat { padding: 20px; }
-        .staff-stat h2 { margin: 0; color: #475569; font-size: .95rem; }
-        .staff-stat strong { display: block; margin-top: 8px; font-size: clamp(1.25rem, 3vw, 1.85rem); overflow-wrap: anywhere; }
+        .staff-card { min-width: 0; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+        .staff-stat { padding: 20px; border-top: 3px solid var(--accent); }
+        .staff-stat h2 { margin: 0; color: var(--muted); font-size: .95rem; }
+        .staff-stat strong { display: block; font-family: var(--font-heading); font-variant-numeric: tabular-nums; margin-top: 8px; font-size: clamp(1.25rem, 3vw, 1.85rem); overflow-wrap: anywhere; }
         .staff-panel h2 { padding: 16px; margin: 0; font-size: 1.1rem; }
         .staff-panel .table-scroll { border: 0; border-radius: 0 0 12px 12px; }
         .staff-panel :is(th, td) { padding: 10px 14px; vertical-align: middle; }
@@ -23,15 +23,15 @@
             justify-content: center;
             min-height: 34px;
             padding: 5px 12px;
-            border: 1px solid #cfd8eb;
+            border: 1px solid var(--border);
             border-radius: 8px;
             background: #fff;
-            color: #174ead;
+            color: var(--navy);
             font-size: .875rem;
             white-space: nowrap;
             text-decoration: none;
         }
-        .staff-panel .staff-detail:hover { background: #eff3ff; }
+        .staff-panel .staff-detail:hover { background: var(--page-bg); }
     </style>
 
     <div class="page-heading staff-heading">

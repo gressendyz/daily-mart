@@ -17,7 +17,7 @@
     @endif
 
     @error('hapus')
-        <p role="alert">{{ $message }}</p>
+        <p class="purchase-notice purchase-error" role="alert">{{ $message }}</p>
     @enderror
 
     <div class="table-scroll">

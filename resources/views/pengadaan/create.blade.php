@@ -129,6 +129,6 @@
             });
         </script>
     @elseif ($idVendor > 0)
-        <p>Tidak ada barang aktif untuk vendor ini.</p>
+        <p>Vendor tidak aktif atau belum ada barang aktif yang tersedia.</p>
     @endif
 @endsection

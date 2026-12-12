@@ -58,7 +58,6 @@
         }
 
         .retur-dialog .retur-batal:hover { background: #e2e8f6; }
-        .retur-error { color: #9f1239; }
     </style>
 
     <div class="page-heading retur-heading">
@@ -100,7 +99,7 @@
                 </select>
 
                 @error('idpenerimaan')
-                    <p class="retur-error" id="error-idpenerimaan" role="alert">{{ $message }}</p>
+                    <p class="purchase-notice purchase-error" id="error-idpenerimaan" role="alert">{{ $message }}</p>
                 @enderror
 
                 <div class="retur-dialog-actions">

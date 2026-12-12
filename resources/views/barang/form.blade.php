@@ -6,7 +6,7 @@
     <h1>{{ $barang ? 'Edit Barang' : 'Tambah Barang' }}</h1>
 
     @if ($errors->any())
-        <ul role="alert">
+        <ul class="purchase-notice purchase-error" role="alert">
             @foreach ($errors->all() as $pesan)
                 <li>{{ $pesan }}</li>
             @endforeach
