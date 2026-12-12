@@ -63,16 +63,18 @@ class SatuanController extends Controller
 
     public function destroy(int|string $id)
     {
-        $pesan = 'Satuan masih dipakai barang atau data terkait. Kamu bisa menonaktifkannya lewat Edit.';
-
         try {
-            $terhapus = DB::transaction(function () use ($id) {
+            $hasil = DB::transaction(function () use ($id) {
                 $item = DB::selectOne(
-                    'SELECT idsatuan FROM satuan WHERE idsatuan = ? FOR UPDATE',
+                    'SELECT idsatuan, status FROM satuan WHERE idsatuan = ? FOR UPDATE',
                     [$id]
                 );
 
                 abort_if($item === null, 404);
+
+                if ((int) $item->status === 1) {
+                    return 'aktif';
+                }
 
                 $barang = DB::selectOne(
                     'SELECT idbarang
@@ -83,23 +85,27 @@ class SatuanController extends Controller
                 );
 
                 if ($barang !== null) {
-                    return false;
+                    return 'dipakai';
                 }
 
                 return DB::delete(
                     'DELETE FROM satuan WHERE idsatuan = ?',
                     [$id]
-                ) === 1;
+                ) === 1 ? 'terhapus' : 'dipakai';
             });
         } catch (QueryException $e) {
             if ((int) ($e->errorInfo[1] ?? 0) !== 1451) {
                 throw $e;
             }
 
-            $terhapus = false;
+            $hasil = 'dipakai';
         }
 
-        if (!$terhapus) {
+        if ($hasil !== 'terhapus') {
+            $pesan = $hasil === 'aktif'
+                ? 'Satuan masih berstatus Aktif. Nonaktifkan terlebih dahulu lewat Edit sebelum menghapus.'
+                : 'Satuan masih dipakai barang atau data terkait.';
+
             return redirect()
                 ->route('satuan.index')
                 ->withErrors(['hapus' => $pesan]);

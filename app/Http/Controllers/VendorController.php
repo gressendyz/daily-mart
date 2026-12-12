@@ -72,24 +72,16 @@ class VendorController extends Controller
     public function destroy(int|string $id)
     {
         try {
-            $terhapus = DB::transaction(function () use ($id) {
+            $hasil = DB::transaction(function () use ($id) {
                 $vendor = DB::selectOne(
-                    'SELECT idvendor FROM vendor WHERE idvendor = ? FOR UPDATE',
+                    'SELECT idvendor, status FROM vendor WHERE idvendor = ? FOR UPDATE',
                     [$id]
                 );
 
                 abort_if($vendor === null, 404);
 
-                $katalog = DB::selectOne(
-                    'SELECT idbarang
-                     FROM vendor_barang
-                     WHERE idvendor = ?
-                     LIMIT 1 FOR UPDATE',
-                    [$id]
-                );
-
-                if ($katalog !== null) {
-                    return false;
+                if ((string) $vendor->status === '1') {
+                    return 'aktif';
                 }
 
                 $pengadaan = DB::selectOne(
@@ -101,28 +93,30 @@ class VendorController extends Controller
                 );
 
                 if ($pengadaan !== null) {
-                    return false;
+                    return 'dipakai';
                 }
 
                 return DB::delete(
                     'DELETE FROM vendor WHERE idvendor = ?',
                     [$id]
-                ) === 1;
+                ) === 1 ? 'terhapus' : 'dipakai';
             });
         } catch (QueryException $e) {
             if ((int) ($e->errorInfo[1] ?? 0) !== 1451) {
                 throw $e;
             }
 
-            $terhapus = false;
+            $hasil = 'dipakai';
         }
 
-        if (!$terhapus) {
+        if ($hasil !== 'terhapus') {
+            $pesan = $hasil === 'aktif'
+                ? 'Vendor masih berstatus Aktif. Nonaktifkan terlebih dahulu lewat Edit sebelum menghapus.'
+                : 'Vendor masih punya riwayat pengadaan atau data terkait.';
+
             return redirect()
                 ->route('vendor.index')
-                ->withErrors([
-                    'hapus' => 'Vendor masih punya katalog barang, riwayat pengadaan, atau data terkait. Kamu bisa menonaktifkannya lewat Edit.',
-                ]);
+                ->withErrors(['hapus' => $pesan]);
         }
 
         return redirect()

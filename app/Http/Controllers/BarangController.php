@@ -96,24 +96,48 @@ class BarangController extends Controller
     public function destroy(int|string $id)
     {
         try {
-            DB::transaction(function () use ($id) {
-                $this->kunciBarang($id);
+            $hasil = DB::transaction(function () use ($id) {
+                $barang = $this->kunciBarang($id);
 
-                DB::delete(
+                if ((int) $barang->status === 1) {
+                    return 'aktif';
+                }
+
+                $referensi = DB::selectOne(
+                    'SELECT (
+                        EXISTS (SELECT 1 FROM detail_pengadaan WHERE idbarang = ?)
+                        OR EXISTS (SELECT 1 FROM detail_penerimaan WHERE barang_idbarang = ?)
+                        OR EXISTS (SELECT 1 FROM detail_penjualan WHERE idbarang = ?)
+                        OR EXISTS (SELECT 1 FROM kartu_stok WHERE idbarang = ?)
+                    ) AS dipakai',
+                    [$id, $id, $id, $id]
+                );
+
+                if ((int) $referensi->dipakai === 1) {
+                    return 'dipakai';
+                }
+
+                return DB::delete(
                     'DELETE FROM barang WHERE idbarang = ?',
                     [$id]
-                );
+                ) === 1 ? 'terhapus' : 'dipakai';
             });
         } catch (QueryException $e) {
             if ((int) ($e->errorInfo[1] ?? 0) !== 1451) {
                 throw $e;
             }
 
+            $hasil = 'dipakai';
+        }
+
+        if ($hasil !== 'terhapus') {
+            $pesan = $hasil === 'aktif'
+                ? 'Barang masih berstatus Aktif. Nonaktifkan terlebih dahulu lewat Edit sebelum menghapus.'
+                : 'Barang masih dipakai pada transaksi atau data terkait.';
+
             return redirect()
                 ->route('barang.index')
-                ->withErrors([
-                    'hapus' => 'Barang masih dipakai pada data terkait. Kamu bisa menonaktifkannya lewat Edit.',
-                ]);
+                ->withErrors(['hapus' => $pesan]);
         }
 
         return redirect()
@@ -168,13 +192,15 @@ class BarangController extends Controller
         return $data;
     }
 
-    private function kunciBarang(int|string $id): void
+    private function kunciBarang(int|string $id): object
     {
         $barang = DB::selectOne(
-            'SELECT idbarang FROM barang WHERE idbarang = ? FOR UPDATE',
+            'SELECT idbarang, status FROM barang WHERE idbarang = ? FOR UPDATE',
             [$id]
         );
 
         abort_if($barang === null, 404);
+
+        return $barang;
     }
 }

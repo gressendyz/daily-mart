@@ -9,7 +9,6 @@ use Illuminate\Validation\ValidationException;
 
 class MarginPenjualanController extends Controller
 {
-    private const ID_USER_SEMENTARA = 2;
 
     public function index()
     {
@@ -42,7 +41,7 @@ class MarginPenjualanController extends Controller
         $idUser = (int) $request->session()->get('daily_mart_user.iduser');
 
         DB::transaction(function () use ($data, $idUser) {
-            $this->kunciPerubahanMargin();
+            $this->kunciPerubahanMargin($idUser);
 
             if ((int) $data['status'] === 1) {
                 $this->nonaktifkanMarginAktif();
@@ -196,14 +195,18 @@ class MarginPenjualanController extends Controller
         ) !== null;
     }
 
-    private function kunciPerubahanMargin(): void
+    private function kunciPerubahanMargin(?int $idUser = null): void
     {
-        $user = DB::selectOne(
-            'SELECT iduser FROM `user` WHERE iduser = ? FOR UPDATE',
-            [self::ID_USER_SEMENTARA]
-        );
+        if ($idUser !== null) {
+            $user = DB::selectOne(
+                'SELECT iduser FROM `user` WHERE iduser = ? FOR UPDATE',
+                [$idUser]
+            );
 
-        abort_if($user === null, 409, 'User petugas sementara belum tersedia.');
+            abort_if($user === null, 409, 'User yang login tidak ditemukan.');
+        }
+
+        DB::select('SELECT idmargin_penjualan FROM margin_penjualan FOR UPDATE');
     }
 
     private function nonaktifkanMarginAktif(int|string|null $kecualiId = null): void

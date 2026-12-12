@@ -93,12 +93,6 @@ class UserController extends Controller
 
     public function destroy(int|string $id)
     {
-        if ((int) $id === 2) {
-            return redirect()->route('user.index')->withErrors([
-                'hapus' => 'User ini masih dipakai sebagai petugas pengadaan sementara.',
-            ]);
-        }
-
         try {
             $terhapus = DB::transaction(function () use ($id) {
                 $this->kunciUser($id);
