@@ -9,7 +9,6 @@ use Illuminate\Validation\ValidationException;
 
 class PenerimaanController extends Controller
 {
-    private const ID_USER_SEMENTARA = 2;
 
     public function index()
     {
@@ -50,7 +49,7 @@ class PenerimaanController extends Controller
 
         $detail = $idPengadaan > 0
             ? DB::select(
-                'SELECT pesanan.idbarang, b.nama, pesanan.jumlah_dipesan,
+                'SELECT pesanan.idbarang, b.nama, b.harga AS harga_master, pesanan.jumlah_dipesan,
                         COALESCE(terima.sudah_diterima, 0) AS sudah_diterima,
                         pesanan.jumlah_dipesan
                             - COALESCE(terima.sudah_diterima, 0) AS sisa
@@ -122,8 +121,10 @@ class PenerimaanController extends Controller
         // Urutkan ID barang agar penerimaan paralel mengunci barang dalam urutan yang sama.
         usort($barangDiterima, fn ($a, $b) => (int) $a[0] <=> (int) $b[0]);
 
+        $idUser = (int) $request->session()->get('daily_mart_user.iduser');
+
         try {
-            $idPenerimaan = DB::transaction(function () use ($data, $barangDiterima) {
+            $idPenerimaan = DB::transaction(function () use ($data, $barangDiterima, $idUser) {
                 $pengadaan = DB::selectOne(
                     'SELECT idpengadaan
                     FROM pengadaan
@@ -140,7 +141,7 @@ class PenerimaanController extends Controller
 
                 $user = DB::selectOne(
                     'SELECT iduser FROM `user` WHERE iduser = ? FOR UPDATE',
-                    [self::ID_USER_SEMENTARA]
+                    [$idUser]
                 );
 
                 if ($user === null) {
@@ -187,16 +188,17 @@ class PenerimaanController extends Controller
                 // SP membuat header dan mengembalikan id_penerimaan.
                 $header = DB::selectOne(
                     'CALL sp_buat_penerimaan(?, ?)',
-                    [self::ID_USER_SEMENTARA, $data['idpengadaan']]
+                    [$idUser, $data['idpengadaan']]
                 );
 
                 foreach ($barangDiterima as [$idBarang, $jumlah, $harga]) {
-                    // INSERT ini memicu validasi, subtotal, stok, dan harga master di MySQL.
+                    // Hitung sub_total_terima lewat fn_subtotal karena belum ada trigger BEFORE INSERT;
+                    // AFTER INSERT tetap mencatat stok masuk dan memperbarui harga master di MySQL.
                     DB::insert(
                         'INSERT INTO detail_penerimaan
-                            (idpenerimaan, barang_idbarang, jumlah_terima, harga_satuan_terima)
-                         VALUES (?, ?, ?, ?)',
-                        [$header->id_penerimaan, $idBarang, $jumlah, $harga]
+                            (idpenerimaan, barang_idbarang, jumlah_terima, harga_satuan_terima, sub_total_terima)
+                         VALUES (?, ?, ?, ?, fn_subtotal(?, ?))',
+                        [$header->id_penerimaan, $idBarang, $jumlah, $harga, $harga, $jumlah]
                     );
                 }
 

@@ -8,7 +8,6 @@ use Illuminate\Validation\ValidationException;
 
 class PengadaanController extends Controller
 {
-    private const ID_USER_SEMENTARA = 2;
 
     public function index()
     {
@@ -38,18 +37,18 @@ class PengadaanController extends Controller
              ORDER BY nama_vendor, idvendor"
         );
 
-        $barangs = DB::select(
-            "SELECT b.idbarang, b.nama, b.harga, s.nama_satuan
-             FROM vendor_barang AS vb
-             JOIN vendor AS v ON v.idvendor = vb.idvendor
-             JOIN barang AS b ON b.idbarang = vb.idbarang
-             JOIN satuan AS s ON s.idsatuan = b.idsatuan
-             WHERE v.idvendor = ?
-               AND v.status = '1'
-               AND b.status = 1
-             ORDER BY b.nama, b.idbarang",
+        $vendorDipilihAktif = $idVendor > 0 && DB::selectOne(
+            "SELECT idvendor FROM vendor WHERE idvendor = ? AND status = '1'",
             [$idVendor]
-        );
+        ) !== null;
+
+        $barangs = $vendorDipilihAktif ? DB::select(
+            'SELECT b.idbarang, b.nama, b.harga, s.nama_satuan
+             FROM barang AS b
+             JOIN satuan AS s ON s.idsatuan = b.idsatuan
+             WHERE b.status = 1
+             ORDER BY b.nama, b.idbarang'
+        ) : [];
 
         return view('pengadaan.create', compact('vendors', 'barangs', 'idVendor'));
     }
@@ -96,20 +95,18 @@ class PengadaanController extends Controller
 
             foreach ($data['barang'] as $index => $baris) {
                 $barang = DB::selectOne(
-                    'SELECT b.harga
-                    FROM barang AS b
-                    JOIN vendor_barang AS vb ON vb.idbarang = b.idbarang
-                    WHERE b.idbarang = ?
-                    AND vb.idvendor = ?
-                    AND b.status = 1
+                    'SELECT harga
+                    FROM barang
+                    WHERE idbarang = ?
+                    AND status = 1
                     LIMIT 1 FOR UPDATE',
-                    [$baris['idbarang'], $data['idvendor']]
+                    [$baris['idbarang']]
                 );
 
                 if ($barang === null || (int) $barang->harga <= 0) {
                     throw ValidationException::withMessages([
                         "barang.{$index}.idbarang" =>
-                            'Barang tidak ada di katalog vendor aktif atau harga belum valid.',
+                            'Barang tidak ditemukan, tidak aktif, atau harga belum valid.',
                     ]);
                 }
 
@@ -166,11 +163,18 @@ class PengadaanController extends Controller
                 b.nama AS nama_barang,
                 d.harga_satuan,
                 d.jumlah,
-                d.sub_total
-             FROM detail_pengadaan AS d
-             JOIN barang AS b ON b.idbarang = d.idbarang
-             WHERE d.idpengadaan = ?
-             ORDER BY d.iddetail_pengadaan DESC',
+                d.sub_total,
+                EXISTS (
+                    SELECT 1
+                    FROM penerimaan AS p
+                    JOIN detail_penerimaan AS dp ON dp.idpenerimaan = p.idpenerimaan
+                    WHERE p.idpengadaan = d.idpengadaan
+                    AND dp.barang_idbarang = d.idbarang
+                ) AS sudah_diterima
+            FROM detail_pengadaan AS d
+            JOIN barang AS b ON b.idbarang = d.idbarang
+            WHERE d.idpengadaan = ?
+            ORDER BY d.iddetail_pengadaan DESC',
             [$id]
         );
 
@@ -183,24 +187,24 @@ class PengadaanController extends Controller
             'jumlah' => ['required', 'integer', 'min:1', 'max:2147483647'],
         ]);
 
-        $diubah = DB::update(
-            'UPDATE detail_pengadaan
-             SET jumlah = ?
-             WHERE idpengadaan = ? AND iddetail_pengadaan = ?
-               AND NOT (jumlah <=> ?)',
-            [$data['jumlah'], $id, $detail, $data['jumlah']]
-        );
+        $diubah = DB::transaction(function () use ($id, $detail, $data) {
+            $barang = $this->kunciDetailPengadaan($id, $detail);
+            $this->pastikanBelumDiterima($id, $barang->idbarang, 'jumlah');
 
-        if ($diubah === 0) {
-            $barang = DB::selectOne(
-                'SELECT iddetail_pengadaan
-                 FROM detail_pengadaan
-                 WHERE idpengadaan = ? AND iddetail_pengadaan = ?',
-                [$id, $detail]
+            if ((int) $barang->harga_satuan > intdiv(2147483647, (int) $data['jumlah'])) {
+                throw ValidationException::withMessages([
+                    'jumlah' => 'Jumlah terlalu besar untuk harga barang ini.',
+                ]);
+            }
+
+            return DB::update(
+                'UPDATE detail_pengadaan
+                SET jumlah = ?
+                WHERE idpengadaan = ? AND iddetail_pengadaan = ?
+                AND NOT (jumlah <=> ?)',
+                [$data['jumlah'], $id, $detail, $data['jumlah']]
             );
-
-            abort_if($barang === null, 404);
-        }
+        }, 3);
 
         return redirect()
             ->route('pengadaan.show', $id)
@@ -212,45 +216,20 @@ class PengadaanController extends Controller
     public function destroyDetail(int|string $id, int|string $detail)
     {
         return DB::transaction(function () use ($id, $detail) {
-            $pengadaan = DB::selectOne(
-                'SELECT idpengadaan
-                 FROM pengadaan
-                 WHERE idpengadaan = ?
-                 FOR UPDATE',
-                [$id]
-            );
+            $barang = $this->kunciDetailPengadaan($id, $detail);
+            $this->pastikanBelumDiterima($id, $barang->idbarang, 'hapus');
 
-            abort_if($pengadaan === null, 404);
-
-            $penerimaan = DB::selectOne(
-                'SELECT idpenerimaan
-                 FROM penerimaan
-                 WHERE idpengadaan = ?
-                 LIMIT 1 FOR UPDATE',
-                [$id]
-            );
-
-            if ($penerimaan !== null) {
-                return redirect()
-                    ->route('pengadaan.show', $id)
-                    ->withErrors([
-                        'hapus' => 'Barang tidak bisa dihapus karena pengadaan ini sudah punya penerimaan.',
-                    ]);
-            }
-
-            $terhapus = DB::delete(
+            DB::delete(
                 'DELETE FROM detail_pengadaan
-                 WHERE idpengadaan = ? AND iddetail_pengadaan = ?',
+                WHERE idpengadaan = ? AND iddetail_pengadaan = ?',
                 [$id, $detail]
             );
 
-            abort_if($terhapus === 0, 404);
-
             $sisaBarang = DB::selectOne(
                 'SELECT iddetail_pengadaan
-                 FROM detail_pengadaan
-                 WHERE idpengadaan = ?
-                 LIMIT 1 FOR UPDATE',
+                FROM detail_pengadaan
+                WHERE idpengadaan = ?
+                LIMIT 1 FOR UPDATE',
                 [$id]
             );
 
@@ -260,11 +239,68 @@ class PengadaanController extends Controller
                     ->with('berhasil', 'Barang berhasil dihapus dari pengadaan.');
             }
 
+            $penerimaan = DB::selectOne(
+                'SELECT idpenerimaan
+                FROM penerimaan
+                WHERE idpengadaan = ?
+                LIMIT 1 FOR UPDATE',
+                [$id]
+            );
+
+            if ($penerimaan !== null) {
+                throw ValidationException::withMessages([
+                    'hapus' => 'Barang terakhir tidak bisa dihapus karena pengadaan ini masih dirujuk penerimaan.',
+                ]);
+            }
+
             DB::delete('DELETE FROM pengadaan WHERE idpengadaan = ?', [$id]);
 
             return redirect()
                 ->route('pengadaan.index')
                 ->with('berhasil', "Barang terakhir dan pengadaan #{$id} berhasil dihapus.");
-        });
+        }, 3);
+    }
+
+    private function kunciDetailPengadaan(int|string $id, int|string $detail): object
+    {
+        $pengadaan = DB::selectOne(
+            'SELECT idpengadaan FROM pengadaan WHERE idpengadaan = ? FOR UPDATE',
+            [$id]
+        );
+
+        abort_if($pengadaan === null, 404);
+
+        $barang = DB::selectOne(
+            'SELECT idbarang, harga_satuan
+            FROM detail_pengadaan
+            WHERE idpengadaan = ? AND iddetail_pengadaan = ?
+            FOR UPDATE',
+            [$id, $detail]
+        );
+
+        abort_if($barang === null, 404);
+
+        return $barang;
+    }
+
+    private function pastikanBelumDiterima(
+        int|string $idPengadaan,
+        int|string $idBarang,
+        string $kolomError
+    ): void {
+        $penerimaan = DB::selectOne(
+            'SELECT dp.iddetail_penerimaan
+            FROM penerimaan AS p
+            JOIN detail_penerimaan AS dp ON dp.idpenerimaan = p.idpenerimaan
+            WHERE p.idpengadaan = ? AND dp.barang_idbarang = ?
+            LIMIT 1 FOR UPDATE',
+            [$idPengadaan, $idBarang]
+        );
+
+        if ($penerimaan !== null) {
+            throw ValidationException::withMessages([
+                $kolomError => 'Barang ini sudah diterima. Jumlahnya tidak bisa diubah dan barisnya tidak bisa dihapus.',
+            ]);
+        }
     }
 }

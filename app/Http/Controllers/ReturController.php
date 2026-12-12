@@ -8,7 +8,6 @@ use Illuminate\Validation\ValidationException;
 
 class ReturController extends Controller
 {
-    private const ID_USER_SEMENTARA = 2;
 
     public function index()
     {

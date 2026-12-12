@@ -177,8 +177,8 @@ class PenjualanController extends Controller
             }, 3);
 
             return redirect()
-                ->route('penjualan.index')
-                ->with('berhasil', "Penjualan #{$idPenjualan} berhasil disimpan.");
+                ->route('penjualan.show', $idPenjualan)
+                ->with('berhasil', 'Penjualan berhasil disimpan.');
         }
 
         public function show(string $id)
