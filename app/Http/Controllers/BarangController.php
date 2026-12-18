@@ -21,7 +21,7 @@ class BarangController extends Controller
     public function index()
     {
         $daftarBarang = DB::select(
-            'SELECT * FROM v_barang ORDER BY `No` ASC'
+            'SELECT * FROM v_barang ORDER BY `No`'
         );
 
         return view('barang.index', compact('daftarBarang'));

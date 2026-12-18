@@ -23,12 +23,9 @@ Route::get('/', function () {
 });
 
 Route::middleware(AksesRole::class . ':1')->group(function () {
-    Route::get('/satuan', [SatuanController::class, 'index'])->name('satuan.index');
-    Route::get('/satuan/create', [SatuanController::class, 'create'])->name('satuan.create');
-    Route::post('/satuan', [SatuanController::class, 'store'])->name('satuan.store');
-    Route::get('/satuan/{id}/edit', [SatuanController::class, 'edit'])->whereNumber('id')->name('satuan.edit');
-    Route::patch('/satuan/{id}', [SatuanController::class, 'update'])->whereNumber('id')->name('satuan.update');
-    Route::delete('/satuan/{id}', [SatuanController::class, 'destroy'])->whereNumber('id')->name('satuan.destroy');
+    Route::resource('satuan', SatuanController::class)
+        ->parameters(['satuan' => 'id'])
+        ->except(['show']);
 
     Route::resource('barang', BarangController::class)
         ->parameters(['barang' => 'id'])
